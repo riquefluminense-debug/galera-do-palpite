@@ -12,6 +12,7 @@ let ranking=[];
 let historico=[];
 let financeiro={entradasExtras:0,saidas:0,percentualPremio:70,transacoes:[]};
 let simulacaoAtiva=false;
+const JOGOS_NOVA_RODADA=10;
 let simulacaoResultados={};
 const palpites={};
 let pixAtualCodigo=null;
@@ -525,6 +526,10 @@ function voltarInicioPalpite(){
 }
 async function confirmarAposta(){
   const msg=document.getElementById('mensagem');
+  if(rodada.status!=='Aberta'||(rodada.premiacaoConfig?.jogosObrigatorios && jogos.length!==rodada.premiacaoConfig.jogosObrigatorios)){
+    msg.textContent='Esta rodada ainda não está disponível para palpites.';
+    return;
+  }
   const c=totalCombinacoes();
   if(c.feitos<jogos.length){msg.style.color='#c98900';msg.textContent=`Faltam ${jogos.length-c.feitos} jogo(s) para marcar.`;return}
   if(c.total>256){msg.style.color='#c98900';msg.textContent='⚠️ Limite máximo de 256 bilhetes por aposta atingido.';return}
@@ -605,18 +610,21 @@ async function criarNovaRodadaAdmin(){
   const data=(document.getElementById('novaRodadaData')?.value||'').trim();
   const hora=(document.getElementById('novaRodadaHora')?.value||'').trim();
 
+  const premiacaoConfig={jogosObrigatorios:JOGOS_NOVA_RODADA};
   try{
     const salvo = await supabaseRequest('rodadas','POST',{
       nome:nome,
       valor:valor,
-      status:'Aberta',
+      status:'Encerrada',
+      premiacao_config:premiacaoConfig,
       data_rodada:data,
       hora_rodada:hora,
       premio_estimado:Number(String(premio||0).replace(',','.'))||0
     });
 
-    const r=novaRodadaBase(nome,valor,'Aberta',premio,data,hora);
+    const r=novaRodadaBase(nome,valor,'Encerrada',premio,data,hora);
     r.id=String(salvo[0].id);
+    r.premiacaoConfig=premiacaoConfig;
     r.jogos=[];
 
     rodadas.unshift(r);
@@ -627,7 +635,7 @@ async function criarNovaRodadaAdmin(){
     renderTicket();
     renderAdmin();
 
-    alert('Nova rodada criada e salva no Supabase!');
+    alert(`Rodada criada. Cadastre os ${JOGOS_NOVA_RODADA} jogos e clique em Abrir palpites.`);
   }catch(e){
     console.error(e);
     alert('Erro ao salvar rodada no Supabase. Confira a Publishable Key.');
@@ -682,6 +690,12 @@ async function abrirRodadaAtual() {
         return;
     }
 
+    const obrigatorios=rodadaParaAbrir.premiacaoConfig?.jogosObrigatorios;
+    if(obrigatorios && (rodadaParaAbrir.jogos||[]).length!==obrigatorios){
+        alert(`Cadastre os ${obrigatorios} jogos antes de abrir os palpites.`);
+        return;
+    }
+
     try {
         await supabaseRequest(
             'rodadas',
@@ -719,6 +733,10 @@ async function adicionarJogoAdmin(){
   if(!casa||!fora) return alert('Preencha os times.');
   const r=rodadas.find(x=>x.id===alvoId);
   if(!r) return alert('Escolha uma competição/rodada válida.');
+  const obrigatorios=r.premiacaoConfig?.jogosObrigatorios;
+  if(obrigatorios && (r.jogos||[]).length>=obrigatorios){
+    return alert(`Esta rodada já tem ${obrigatorios} jogos.`);
+  }
   const nomeRodada=(r.nome||'').trim();
   const data=dataBase ? `${dataBase} - ${nomeRodada}` : `${r.dataRodada||''} ${r.horaRodada||''} - ${nomeRodada}`.trim();
   const novo={id:(r.jogos||[]).length+1,data,casa,fora,logoCasa,logoFora,odds:['1.80','3.20','4.20'],golsCasa:null,golsFora:null};
@@ -1342,11 +1360,11 @@ function imprimirBilhete(cod){
 }
 
 async function verRankingRodada(id){await selecionarRodada(id);mostrarTela('ranking');setTimeout(()=>window.scrollTo({top:0,behavior:'smooth'}),50);}
-function palpiteCurto(op){
-  if(op==='casa') return 'CASA';
+function palpiteCurto(op,jogo){
   if(op==='empate') return 'EMPATE';
-  if(op==='fora') return 'FORA';
-  return '-';
+  if(op!=='casa' && op!=='fora') return '-';
+  const letras=String(jogo[op]||'').normalize('NFC').match(/\p{L}/gu)||[];
+  return letras.slice(0,3).join('').toLocaleUpperCase('pt-BR')||'-';
 }
 function palpiteNomeResultado(op){
   if(op==='casa') return 'CASA';
@@ -1425,11 +1443,10 @@ function renderTabelaCompletaRanking(lista){
   const headers=jogos.map((j,i)=>`<th>P${i+1}</th>`).join('');
   const linhas=lista.map(b=>{
     const cells=jogos.map(j=>{
-      const combo=b.comboRanking||null;
       const p=b.palpites?.[j.id];
       const arr=Array.isArray(p)?p:(p?[p]:[]);
-      const texto=arr.map(palpiteCurto).join('/')||'-';
-      return `<td class="${resultadoClasse(b,j)}">${texto}</td>`;
+      const texto=arr.map(op=>palpiteCurto(op,j)).join('/')||'-';
+      return `<td class="${resultadoClasse(b,j)}">${escaparHtml(texto)}</td>`;
     }).join('');
     return `<tr class="${b.pontos===lista[0].pontos?'vencedor':''}"><td><button class="rank-bilhete-link" onclick="abrirDetalheRankingBilhete('${b.codigo}')"><b>${b.codigo}</b><br><small>${b.nome}</small></button></td>${cells}<td class="pts-col ${b.pontos===lista[0].pontos?'pts-lider':'pts-normal'}"><b>${b.pontos||0}</b></td></tr>`;
   }).join('');
@@ -1468,12 +1485,12 @@ function linhasBilheteRanking(b){
   return jogos.map((j,i)=>{
     const p=b.palpites?.[j.id];
     const arr=Array.isArray(p)?p:(p?[p]:[]);
-    const textoPalpites=arr.map(palpiteNomeResultado).join('/') || '-';
+    const textoPalpites=arr.map(op=>palpiteCurto(op,j)).join('/') || '-';
     const res = simulacaoAtiva ? resultadoJogoSimulado(j) : resultadoJogo(j);
     const acertou=res && palpiteAcertou(arr,res);
     const placar=(j.golsCasa!==null&&j.golsFora!==null&&j.golsCasa!==''&&j.golsFora!=='')?`${j.golsCasa} x ${j.golsFora}`:'- x -';
     const classe = !res ? 'neutro' : (acertou?'acerto':'erro');
-    return `<tr class="${classe}"><td>${i+1}</td><td>${j.casa}</td><td>${placar}</td><td>${j.fora}</td><td>${textoPalpites}</td><td>${res?palpiteNomeResultado(res):'-'}</td></tr>`;
+    return `<tr class="${classe}"><td>${i+1}</td><td>${j.casa}</td><td>${placar}</td><td>${j.fora}</td><td>${escaparHtml(textoPalpites)}</td><td>${res?palpiteNomeResultado(res):'-'}</td></tr>`;
   }).join('');
 }
 function abrirDetalheRankingBilhete(codigo){
@@ -1498,7 +1515,7 @@ function abrirDetalheRankingBilhete(codigo){
         <p><span>VALOR DA APOSTA:</span><b>R$ ${Number(b.valor||0).toFixed(2).replace('.',',')}</b></p>
         <div class="rank-ticket-points">Este bilhete acertou ${pontos} ponto(s)</div>
         <table><thead><tr><th>#</th><th>Casa</th><th>Placar</th><th>Fora</th><th>Palpite</th><th>Resultado</th></tr></thead><tbody>${linhasBilheteRanking(b)}</tbody></table>
-        <small class="rank-ticket-note">Verde = acerto | Vermelho = erro. Duplo e triplo aparecem no mesmo bilhete como CASA/EMPATE, EMPATE/FORA ou CASA/FORA.</small>
+        <small class="rank-ticket-note">Verde = acerto | Vermelho = erro. Palpites duplos e triplos aparecem separados por barra.</small>
       </div>
     </div>
   </div>`);
@@ -2116,17 +2133,24 @@ function premiosDaRodada(r=null){
  const alvo=r||rodada,lista=r?.bilhetes||bilhetes;
  const arrecadacao=lista.filter(b=>bilhetePago(b)).reduce((s,b)=>s+(Number(b.valor)||0),0);
  // Rodadas antigas mantêm o prêmio previamente cadastrado até ativar a configuração.
- const config=alvo.premiacaoConfig || {normal:alvo.premioEstimadoManual||null,acumulado:0};
+ const {jogosObrigatorios,...config}=alvo.premiacaoConfig||{};
+ if(!Object.keys(config).length){
+   return calcularPremiacao({normal:alvo.premioEstimadoManual||null,acumulado:0},arrecadacao);
+ }
  return calcularPremiacao(config,arrecadacao);
+}
+function pontosParaAcumulado(){
+ return rodada.premiacaoConfig?.jogosObrigatorios || (jogos.length===JOGOS_NOVA_RODADA ? JOGOS_NOVA_RODADA : 8);
 }
 function htmlFaixasPremiacao(lista){
  const p=premiosDaRodada();
- const finalizados=jogos.length===8 && jogos.every(j=>resultadoJogo(j)!==null && (!j.sportscoreAtivo||j.placarStatus==='ENCERRADO'));
- const premio=premioCampeoes(p,lista,finalizados);
- return `<p><span>🏆 CAMPEÃO COM ACUMULADO<br><small>8 pontos</small></span><b>${dinheiro(p.total)}</b></p>
- <p><span>🏆 CAMPEÃO<br><small>7 pontos ou menos</small></span><b>${dinheiro(p.normal)}</b></p>
+ const pontos=pontosParaAcumulado();
+ const finalizados=jogos.length===pontos && jogos.every(j=>resultadoJogo(j)!==null && (!j.sportscoreAtivo||j.placarStatus==='ENCERRADO'));
+ const premio=premioCampeoes(p,lista,finalizados,pontos);
+ return `<p><span>🏆 CAMPEÃO COM ACUMULADO<br><small>${pontos} pontos</small></span><b>${dinheiro(p.total)}</b></p>
+ <p><span>🏆 CAMPEÃO<br><small>${pontos-1} pontos ou menos</small></span><b>${dinheiro(p.normal)}</b></p>
  <p><span>➕ Acumulado</span><b>${dinheiro(p.acumulado)}</b></p>
- <small>O acumulado é liberado somente com 8 acertos. Sem 8 acertos, permanece para as próximas rodadas. Em empate, o prêmio da faixa é dividido.</small>
+ <small>O acumulado é liberado com ${pontos} acertos. Sem ${pontos} acertos, permanece para as próximas rodadas. Em empate, o prêmio da faixa é dividido.</small>
  ${premio?`<p><span>${premio.faixa} · ${premio.quantidade} vencedor(es)<br><small>Por bilhete vencedor</small></span><b>${dinheiro(premio.porVencedor)}</b></p>`:''}`;
 }
 function preencherPremiacaoAdmin(){
@@ -2140,6 +2164,8 @@ async function salvarPremiacaoAcumulada(){
  if(!adminLiberado)return alert('Entre como administrador.');
  const id=rodadaAtualId;
  const config={percentuais:{}};
+ const obrigatorios=rodada.premiacaoConfig?.jogosObrigatorios;
+ if(obrigatorios)config.jogosObrigatorios=obrigatorios;
  for(const key of ['total','normal','acumulado','anterior']){
   const text=document.getElementById('premio-'+key).value.trim();
   const value=text===''?null:Number(text);

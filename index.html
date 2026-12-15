@@ -204,10 +204,10 @@
           <p class="fin-note">Este valor aparece no card da página inicial para divulgar a rodada. Não altera os valores da premiação do ranking abaixo.</p>
           <details class="premiacao-admin" open>
             <summary><b>🏆 Premiação com acumulado</b></summary>
-            <p>8 acertos: prêmio normal + acumulado. Maior pontuação de 7 ou menos: apenas prêmio normal.</p>
+            <p>O bilhete que acertar todos os jogos da rodada leva o prêmio normal e o acumulado. Se ninguém acertar todos, o prêmio normal vai para a maior pontuação.</p>
             <label>Premiação total — campeão com acumulado (R$)</label>
             <input id="premio-total" type="number" min="0" step="0.01" placeholder="Vazio = normal + acumulado">
-            <label>Campeão normal — 7 pontos ou menos (R$)</label>
+            <label>Prêmio normal (R$)</label>
             <input id="premio-normal" type="number" min="0" step="0.01" placeholder="Vazio = percentual da arrecadação paga">
             <label>Acumulado anterior (R$)</label>
             <input id="premio-anterior" type="number" min="0" step="0.01" placeholder="Ex: 300,00">
@@ -324,8 +324,8 @@
       <div class="regra-box">
         <h2>Introdução</h2>
         <p>O <b>Galera do Palpite</b> é um sistema de bolão esportivo baseado em palpites de resultados de partidas de futebol.</p>
-        <p>Cada rodada contém <b>8 jogos</b>, e cada jogo possui <b>3 opções de marcação</b>: vitória do time da casa, empate ou vitória do time visitante.</p>
-        <p>Ganha quem fizer o maior número de acertos. Cada acerto vale <b>1 ponto</b>, sendo o máximo possível <b>8 pontos</b>.</p>
+        <p>As novas rodadas têm <b>10 jogos</b>, e cada jogo possui <b>3 opções de marcação</b>: vitória do time da casa, empate ou vitória do time visitante.</p>
+        <p>Ganha quem fizer o maior número de acertos. Cada acerto vale <b>1 ponto</b>, sendo o máximo de <b>10 pontos</b> nas novas rodadas.</p>
       </div>
 
       <div class="regra-box">
@@ -425,7 +425,7 @@ alt="WhatsApp">
     <div class="modal">
       <div class="top-orange"></div>
       <div id="ticketList" class="ticket-list"></div>
-      <div class="resumo">Total de palpites obrigatórios: <b id="totalObrigatorios">8</b><br>Total de palpites realizados: <b id="totalFeitos">0</b></div>
+      <div class="resumo">Total de palpites obrigatórios: <b id="totalObrigatorios">0</b><br>Total de palpites realizados: <b id="totalFeitos">0</b></div>
       <input id="nome" placeholder="Nome" />
       <div class="phone"><span>🇧🇷</span><input id="telefone" placeholder="+55" /></div>
       <div class="caixa-total">
@@ -452,8 +452,8 @@ alt="WhatsApp">
     </div>
   </div>
 <script src="api.js?v=2000"></script>
-<script src="premiacao.js?v=2"></script>
-<script src="script.js?v=2009"></script>
+<script src="premiacao.js?v=3"></script>
+<script src="script.js?v=2010"></script>
 <script src="crest-picker.js?v=1"></script>
 <script src="campeoes.js?v=9"></script>
 <footer class="ss-credit"><a href="https://sportscore.com/" title="Sports data by SportScore">Powered by SportScore</a></footer>
