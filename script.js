@@ -1360,11 +1360,25 @@ function imprimirBilhete(cod){
 }
 
 async function verRankingRodada(id){await selecionarRodada(id);mostrarTela('ranking');setTimeout(()=>window.scrollTo({top:0,behavior:'smooth'}),50);}
+function siglasDosTimes(jogo){
+  const palavras=nome=>String(nome||'').normalize('NFC').toLocaleUpperCase('pt-BR').match(/\p{L}+/gu)||[];
+  const times=[palavras(jogo.casa),palavras(jogo.fora)];
+  const siglas=times.map(time=>Array.from(time.join('')).slice(0,3).join('')||'-');
+  if(siglas[0]!==siglas[1]) return siglas;
+
+  const alternativas=times.map(time=>Array.from(time[0]||'').slice(0,1).join('')+
+    Array.from(time.at(-1)||'').slice(0,2).join(''));
+  if(alternativas.every(sigla=>Array.from(sigla).length===3) && alternativas[0]!==alternativas[1]){
+    return alternativas;
+  }
+
+  const prefixo=Array.from(siglas[0]).slice(0,2).join('');
+  return [prefixo+'C',prefixo+'F'];
+}
 function palpiteCurto(op,jogo){
   if(op==='empate') return 'EMPATE';
   if(op!=='casa' && op!=='fora') return '-';
-  const letras=String(jogo[op]||'').normalize('NFC').match(/\p{L}/gu)||[];
-  return letras.slice(0,3).join('').toLocaleUpperCase('pt-BR')||'-';
+  return siglasDosTimes(jogo)[op==='casa'?0:1];
 }
 function palpiteNomeResultado(op){
   if(op==='casa') return 'CASA';
