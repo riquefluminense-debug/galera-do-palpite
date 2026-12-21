@@ -1,0 +1,13 @@
+#adminJogos .gdp-order-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px;margin:8px 0;border:1px solid #235f39;border-radius:10px;background:#0c2417}
+#adminJogos .gdp-order-toolbar button,#adminJogos .gdp-order-panel button{width:auto!important;min-width:0!important;margin:0!important;cursor:pointer}
+#adminJogos .gdp-order-panel{padding:12px;margin:10px 0;border:1px solid #278748;border-radius:10px;background:#071b10}
+#adminJogos .gdp-order-panel[hidden]{display:none!important}
+#adminJogos .gdp-order-row{display:flex;align-items:center;gap:8px;padding:8px;margin:6px 0;border:1px solid #245c39;border-radius:8px;background:#102b1a;color:#fff}
+#adminJogos .gdp-order-row.gdp-dragging{opacity:.5}
+#adminJogos .gdp-order-row.gdp-drop{border-color:#60eb91;background:#17552c}
+#adminJogos .gdp-order-handle{cursor:grab;user-select:none;color:#81c998;font-size:20px}
+#adminJogos .gdp-order-position{border-radius:5px;background:#194c2b;color:#75f0a0;padding:5px;min-width:24px;text-align:center;font-weight:700}
+#adminJogos .gdp-order-label{flex:1;min-width:0;overflow-wrap:anywhere}
+#adminJogos .gdp-order-row button{padding:6px 10px!important}
+#adminJogos .gdp-order-panel button:disabled{opacity:.45;cursor:not-allowed}
+#adminJogos .gdp-order-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
