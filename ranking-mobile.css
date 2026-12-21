@@ -1,0 +1,25 @@
+/* Ranking público responsivo: 10 palpites e pontuação sem rolagem lateral. */
+#ranking .rank-pick-mobile{display:none}
+@media screen and (max-width:800px){
+  #ranking.painel{padding-inline:6px!important;min-width:0}
+  #ranking #rankingPublico{min-width:0;overflow-x:visible!important}
+  #ranking .rank-search-bar{width:100%;margin:0;box-sizing:border-box;grid-template-columns:minmax(0,1fr) auto 36px;gap:4px;padding:5px}
+  #ranking .rank-search-bar input{width:100%;min-width:0;height:36px!important;padding:4px 8px!important;font-size:16px!important}
+  #ranking .rank-search-bar button{width:auto;min-width:0;height:36px!important;padding:0 10px!important;margin:0!important;font-size:12px!important}
+  #ranking .rank-search-bar button:nth-child(3){width:36px;padding:0!important;font-size:22px!important}
+  #ranking #rankTabelaCompleta,#ranking .ranking-table-wrap{width:100%;min-width:0;max-width:100%;overflow-x:visible}
+  #ranking #rankingPublico .ranking-full-table{width:100%!important;min-width:0!important;max-width:100%!important;table-layout:fixed}
+  #ranking #rankingPublico .ranking-full-table th,
+  #ranking #rankingPublico .ranking-full-table td{width:auto!important;min-width:0!important;max-width:none!important;padding:3px 0!important;font-size:clamp(7px,2.1vw,11px)!important;line-height:1.15!important;height:auto!important;white-space:normal!important;overflow:visible!important;vertical-align:middle}
+  #ranking #rankingPublico .ranking-full-table th:first-child,
+  #ranking #rankingPublico .ranking-full-table td:first-child{width:23%!important;min-width:0!important;max-width:none!important;padding:3px 1px!important;overflow-wrap:anywhere;font-size:clamp(7px,2vw,10px)!important}
+  #ranking #rankingPublico .ranking-full-table td:first-child .rank-bilhete-link{display:block;width:100%;min-width:0;max-width:100%;padding:2px 0!important;margin:0!important;white-space:normal;overflow-wrap:anywhere}
+  #ranking #rankingPublico .ranking-full-table td:first-child .rank-bilhete-link,
+  #ranking #rankingPublico .ranking-full-table td:first-child .rank-bilhete-link *{font-size:clamp(7px,2vw,10px)!important;line-height:1.15!important;white-space:normal;overflow-wrap:anywhere}
+  #ranking #rankingPublico .ranking-full-table th:last-child,
+  #ranking #rankingPublico .ranking-full-table td:last-child{width:7%!important;font-size:clamp(9px,2.6vw,14px)!important}
+  #ranking .rank-pick-desktop{display:none}
+  #ranking .rank-pick-mobile{display:flex;flex-direction:column;align-items:center;justify-content:center;margin:auto;width:100%}
+  #ranking .rank-pick-option{display:block;max-width:100%;white-space:nowrap;line-height:1.2;padding:1px 0}
+  #ranking .rank-pick-option+.rank-pick-option{border-top:1px solid currentColor}
+}
